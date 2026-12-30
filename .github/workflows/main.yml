@@ -35,8 +35,7 @@ jobs:
 
           SETTINGS=$(find . -path "./.git" -prune -o \( -name "settings.gradle" -o -name "settings.gradle.kts" \) -print | head -n 1 || true)
           if [ -z "$SETTINGS" ]; then
-            echo "ERROR: settings.gradle not found."
-            find . -maxdepth 4
+            echo "ERROR: settings.gradle not found. Upload MAFIA_MIM_3X_ANDROID.zip or project files to repo root."
             exit 1
           fi
 
@@ -72,11 +71,14 @@ jobs:
             set -o pipefail
           fi
 
+      - name: Setup Gradle (fallback if wrapper jar missing)
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build Debug APK
         run: |
           set -e
           cd "${{ steps.project.outputs.root }}"
-          if [ -f "./gradlew" ]; then
+          if [ -f "./gradlew" ] && [ -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug --no-daemon --stacktrace
           else
